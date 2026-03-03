@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Mis Citas </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-gray-800">
+
+<nav class="bg-blue-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="font-bold text-xl flex items-center gap-2">
+            <span>🏥</span> Citas Medicas
+        </div>
+        <div class="flex items-center space-x-6 text-sm font-medium">
+            <span>Hola, <span sec:authentication="name" class="font-bold text-blue-200"></span></span>
+            <a th:href="@{/paciente/perfil}" class="hover:text-blue-200 transition">Mi Perfil</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="bg-red-500 hover:bg-red-600 px-4 py-1.5 rounded-full transition shadow-sm text-sm font-medium text-white">
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <div class="lg:col-span-1">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                📅 Agendar Nueva Cita
+            </h2>
+            <form th:action="@{/citas/solicitar}" method="post" th:object="${nuevaCita}" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha</label>
+                        <input type="date" th:field="*{fecha}" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Hora</label>
+                        <input type="time" th:field="*{hora}" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Especialidad</label>
+                    <input type="text" th:field="*{especialidad}" placeholder="Ej. Cardiología" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Motivo</label>
+                    <textarea th:field="*{descripcion}" rows="3" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg hover:bg-blue-700 transition shadow-md">
+                    Confirmar Cita
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2">
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-8">
+            <form th:action="@{/citas}" method="get" class="flex flex-wrap items-end gap-6">
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs font-black text-slate-400 uppercase mb-2">Fecha</label>
+                    <input type="date" name="fecha" class="w-full bg-slate-50 border-none rounded-xl px-4 py-2 text-sm" />
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs font-black text-slate-400 uppercase mb-2">Estado</label>
+                    <select name="estado" class="w-full bg-slate-50 border-none rounded-xl px-4 py-2 text-sm bg-white">
+                        <option value="">Todos</option>
+                        <option value="PROGRAMADA">Programada</option>
+                        <option value="REALIZADA">Realizada</option>
+                        <option value="CANCELADA">Cancelada</option>
+                    </select>
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 text-sm transition">Filtrar</button>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b">
+                    <th class="px-6 py-4 font-semibold">Fecha/Hora</th>
+                    <th class="px-6 py-4 font-semibold">Especialidad</th>
+                    <th class="px-6 py-4 font-semibold text-center">Estado</th>
+                    <th class="px-6 py-4 font-semibold text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                <tr th:each="cita : ${citas}" class="hover:bg-slate-50 transition">
+                    <td class="px-6 py-4 text-sm">
+                        <div class="font-bold text-gray-900" th:text="${cita.fecha}"></div>
+                        <div class="text-gray-500" th:text="${cita.hora}"></div>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-blue-700" th:text="${cita.especialidad}"></td>
+                    <td class="px-6 py-4 text-center">
+                        <span th:if="${cita.estado.name() == 'PROGRAMADA'}" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Programada</span>
+                        <span th:if="${cita.estado.name() == 'CANCELADA'}" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Cancelada</span>
+                        <span th:if="${cita.estado.name() == 'REALIZADA'}" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Realizada</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex justify-center items-center space-x-2">
+                            <a th:href="@{/citas/detalle/{id}(id=${cita.id})}" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-bold transition">
+                                Ver
+                            </a>
+
+                            <div th:if="${cita.estado.name() == 'PROGRAMADA'}" class="flex space-x-2">
+                                <a th:href="@{/citas/editar/{id}(id=${cita.id})}" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-600 px-3 py-1 rounded-full text-xs font-bold transition">
+                                    Editar
+                                </a>
+                                <form th:action="@{/citas/cancelar/{id}(id=${cita.id})}" method="post" class="inline">
+                                    <button type="submit" class="bg-red-100 hover:bg-red-200 text-red-500 px-3 py-1 rounded-full text-xs font-bold transition" onclick="return confirm('¿Seguro?')">
+                                        Anular
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(citas)}">
+                    <td colspan="4" class="px-6 py-12 text-center text-gray-400 italic text-sm">No hay citas que coincidan con la búsqueda.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

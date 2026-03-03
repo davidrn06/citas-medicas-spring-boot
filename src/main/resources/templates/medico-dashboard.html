@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <title>Panel Médico - HealthApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-gray-800">
+
+<nav class="bg-indigo-700 text-white shadow-md">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="font-bold text-xl flex items-center gap-2">
+      <span>👨‍⚕️</span> Portal Médico
+    </div>
+    <div class="flex items-center space-x-6 text-sm font-medium">
+      <span>Dr/a. <span sec:authentication="name" class="font-bold text-indigo-200"></span></span>
+      <form th:action="@{/logout}" method="post" class="inline">
+        <button type="submit" class="bg-red-500 hover:bg-red-600 px-4 py-1.5 rounded-full transition shadow-sm text-sm font-medium text-white">
+          Cerrar Sesión
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+      <h2 class="text-lg font-bold text-gray-800">Gestión de Citas Globales</h2>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+        <tr class="bg-white text-gray-500 text-xs uppercase tracking-wider border-b">
+          <th class="px-6 py-4 font-semibold">Paciente</th>
+          <th class="px-6 py-4 font-semibold">Fecha y Hora</th>
+          <th class="px-6 py-4 font-semibold">Especialidad</th>
+          <th class="px-6 py-4 font-semibold text-center">Estado</th>
+          <th class="px-6 py-4 font-semibold text-center">Acciones</th>
+        </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+        <tr th:each="cita : ${citasTotales}" class="hover:bg-slate-50 transition">
+          <td class="px-6 py-4 font-medium text-gray-900" th:text="${cita.paciente.nombre}"></td>
+          <td class="px-6 py-4">
+            <div th:text="${cita.fecha}"></div>
+            <div class="text-xs text-gray-400" th:text="${cita.hora}"></div>
+          </td>
+          <td class="px-6 py-4 font-medium text-indigo-600" th:text="${cita.especialidad}"></td>
+          <td class="px-6 py-4 text-center">
+            <span th:if="${cita.estado.name() == 'PROGRAMADA'}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Programada</span>
+            <span th:if="${cita.estado.name() == 'CANCELADA'}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Cancelada</span>
+            <span th:if="${cita.estado.name() == 'REALIZADA'}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Realizada</span>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <div class="flex justify-center items-center space-x-2">
+
+
+              <form th:if="${cita.estado.name() == 'PROGRAMADA'}" th:action="@{/medico/citas/realizar/{id}(id=${cita.id})}" method="post" class="inline">
+                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-full text-xs font-bold transition">
+                  Finalizar
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
